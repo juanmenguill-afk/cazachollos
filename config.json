@@ -1,0 +1,13 @@
+{
+  "min_discount_pct": 80,
+  "max_price_eur": 1.0,
+  "require_strong_signal": true,
+  "alert_on_first_run": false,
+  "include_keywords": [],
+  "exclude_keywords": ["cupón de bienvenida", "solo nuevos clientes", "sorteo"],
+  "feeds": [
+    { "name": "Chollometro · Nuevos", "url": "https://www.chollometro.com/rss/nuevos" },
+    { "name": "Chollometro · Gratis", "url": "https://www.chollometro.com/rss/gratis" },
+    { "name": "Chollometro · Destacados", "url": "https://www.chollometro.com/rss/destacados" }
+  ]
+}

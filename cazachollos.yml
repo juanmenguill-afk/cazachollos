@@ -1,0 +1,38 @@
+name: Cazachollos
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # cada 10 min (GitHub puede retrasarlo unos minutos)
+  workflow_dispatch:          # botón "Run workflow" para probar a mano
+
+permissions:
+  contents: write             # para guardar data/seen.json en el repo
+
+concurrency:
+  group: cazachollos
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Buscar chollos
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python bot/main.py
+
+      - name: Guardar estado (para no repetir avisos)
+        run: |
+          git config user.name  "cazachollos-bot"
+          git config user.email "cazachollos-bot@users.noreply.github.com"
+          git add data/seen.json
+          git diff --cached --quiet || git commit -m "Actualiza estado [skip ci]"
+          git push
