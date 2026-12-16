@@ -39,6 +39,17 @@ WORD_PERCENT_RE = re.compile(
     r"(?:rebaj\w*|descuento|ahorra\w*|baja\w*|con)\s+(?:de\s+|del\s+)?(?:un\s+|el\s+)?(\d{1,3})\s?%(?!\s*(?:de\s+)?(?:algod|lana|poli|piel|cuero|natural|org))",
     re.I,
 )
+_AMT = r"(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?(?:€|eur\b|euros?\b)"
+# Cantidades que son un AHORRO, no un precio: "5,60€ menos", "10€ de descuento",
+# "ahorra 10€", "rebaja de 20€", "cupón de 5€", "-10€"...
+SAVE_AFTER_RE = re.compile(_AMT + r"\s*(?:menos|de\s+descuento|de\s+ahorro|de\s+rebaja|m[aá]s\s+barat[oa]|off\b|de\s+dto)", re.I)
+SAVE_BEFORE_RE = re.compile(
+    r"(?:ahorr\w*|rebaja\s+de|descuento\s+de|dto\.?\s+de|cup[oó]n\s+de|c[oó]digo\s+de|(?<![\d,.\w])-)\s*(?:de\s+)?" + _AMT,
+    re.I,
+)
+# "de 59,99€ a 39,99€" → antes 59,99
+FROM_TO_RE = re.compile(r"\bde\s+" + _AMT + r"\s+a\s+" + _AMT, re.I)
+HASTA_RE = re.compile(r"hasta\s+(?:un\s+|el\s+)?-?\s?\d{1,3}\s?%", re.I)
 PREVIOUS_RE = re.compile(
     r"(?:antes|pvpr?|precio (?:original|habitual|anterior)|en vez de|en lugar de|era de|baja de)\D{0,12}"
     r"(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?€",
@@ -127,30 +138,63 @@ def parse_feed(xml_bytes: bytes, source: str):
 
 # ------------------------------------------------------------------ análisis
 
+def watch_matches(w: dict, title: str, price, discount) -> bool:
+    """¿Este chollo es de algo de tu lista y cumple tus condiciones?"""
+    low = title.lower()
+    if not any(re.search(r"\b" + re.escape(k.lower()), low) for k in w.get("keywords", [])):
+        return False
+    if any(re.search(r"\b" + re.escape(k.lower()), low) for k in w.get("exclude", [])):
+        return False
+    min_d, max_p = w.get("min_discount"), w.get("max_price")
+    if min_d is None and max_p is None:
+        return True  # sin condiciones: cualquier oferta de esto
+    if min_d is not None and discount is not None and discount >= min_d:
+        return True
+    if max_p is not None and price is not None and price <= max_p:
+        return True
+    return False
+
+
 def analyse(item: dict, cfg: dict):
     """Calcula precio, precio anterior y descuento. Devuelve (motivos, info)."""
     title = item["title"]
     desc = item["description"][:1500]
     text = f"{title} {desc}"
 
-    prices_title = [p for p in (parse_price(m) for m in PRICE_RE.findall(title)) if p is not None]
-    price = item["feed_price"]
-    if price is None and prices_title:
-        price = min(prices_title)
+    # 1) Separa las cantidades de ahorro ("5,60€ menos") de los precios de verdad
+    savings = [parse_price(m.group(1)) for m in SAVE_AFTER_RE.finditer(title)]
+    savings += [parse_price(m.group(1)) for m in SAVE_BEFORE_RE.finditer(title)]
+    savings = [s for s in savings if s]
+    title_prices_only = SAVE_BEFORE_RE.sub(" ", SAVE_AFTER_RE.sub(" ", title))
+    prices_title = [p for p in (parse_price(m) for m in PRICE_RE.findall(title_prices_only)) if p is not None]
 
     previous = None
-    m = PREVIOUS_RE.search(text)
-    if m:
-        previous = parse_price(m.group(1))
-    if previous is None and price is not None and len(prices_title) >= 2:
-        biggest = max(prices_title)
-        if biggest > price:
-            previous = biggest
+    ft = FROM_TO_RE.search(title_prices_only)
+    if ft:
+        a, b = parse_price(ft.group(1)), parse_price(ft.group(2))
+        if a and b is not None and a > b:
+            previous = a
+            prices_title = [b] + prices_title
+
+    # 2) Precio actual: el que da la tienda en el feed o, si no, el del título
+    price = item["feed_price"]
+    if price is None and prices_title:
+        price = prices_title[0] if ft else min(prices_title)
+
+    # 3) Precio anterior: "antes X€", "PVP X€", "en vez de X€"... o precio + ahorro
+    if previous is None:
+        m = PREVIOUS_RE.search(SAVE_BEFORE_RE.sub(" ", SAVE_AFTER_RE.sub(" ", text)))
+        if m:
+            previous = parse_price(m.group(1))
+    if previous is None and price is not None and savings:
+        previous = round(price + max(savings), 2)
 
     discount = None
     if price is not None and previous and previous > price:
         discount = round((1 - price / previous) * 100)
-    percents = [int(p) for p in PERCENT_RE.findall(title) + WORD_PERCENT_RE.findall(title) if 0 < int(p) <= 100]
+    # "hasta un 90%" = campaña genérica: no cuenta como descuento del producto
+    title_pct = HASTA_RE.sub(" ", title)
+    percents = [int(p) for p in PERCENT_RE.findall(title_pct) + WORD_PERCENT_RE.findall(title_pct) if 0 < int(p) <= 100]
     if percents:
         discount = max(discount or 0, max(percents))
 
@@ -169,6 +213,9 @@ def analyse(item: dict, cfg: dict):
         reasons.append(f"📉 -{discount}%")
     if ERROR_RE.search(text):
         reasons.append("⚠️ Posible error de precio")
+    for w in cfg.get("watchlist", []):
+        if watch_matches(w, title, price, discount):
+            reasons.append(f"🎯 {w['name']}")
 
     # filtros de palabras
     low = text.lower()
@@ -187,13 +234,14 @@ def analyse(item: dict, cfg: dict):
 
 # ---------------------------------------------------------------- Telegram
 
-def send_telegram(token: str, chat_id: str, text: str):
+def send_telegram(token: str, chat_id: str, text: str, silent: bool = False):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     data = urllib.parse.urlencode({
         "chat_id": chat_id,
         "text": text,
         "parse_mode": "HTML",
         "disable_web_page_preview": "false",
+        "disable_notification": "true" if silent else "false",
     }).encode()
     req = urllib.request.Request(url, data=data, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=20) as r:
@@ -270,11 +318,14 @@ def main():
                 continue
             msg = format_message(item, reasons, info)
             alerts += 1
+            # Con sonido: gratis, errores de precio y lo de tu lista. El resto, en silencio.
+            urgent = any(r.startswith(("🆓", "⚠️", "🎯")) for r in reasons)
+            silent = cfg.get("silent_non_urgent", True) and not urgent
             if dry_run:
-                print("-" * 60 + "\n" + msg)
+                print("-" * 60 + ("\n(silencioso)" if silent else "\n(con sonido)") + "\n" + msg)
             else:
                 try:
-                    send_telegram(token, chat_id, msg)
+                    send_telegram(token, chat_id, msg, silent=silent)
                     time.sleep(1.1)  # límite de Telegram ~1 msg/s por chat
                 except Exception as e:
                     print(f"Error enviando a Telegram: {e}")
