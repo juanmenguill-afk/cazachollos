@@ -26,13 +26,19 @@ USER_AGENT = "Mozilla/5.0 (compatible; cazachollos-bot/1.0; +https://github.com)
 # ---------------------------------------------------------------- utilidades
 
 PRICE_RE = re.compile(r"(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?(?:€|eur\b|euros?\b)", re.I)
-PERCENT_RE = re.compile(r"(?<![\d,.])-?\s?(\d{1,3})\s?%")
+# Solo cuenta como descuento "-85%" o "85% dto/descuento/rebaja/off",
+# nunca cosas como "100% algodón" o "20% más de capacidad".
+PERCENT_RE = re.compile(
+    r"(?:(?<![\w%])-\s?|(?<![\d,.])(?=\d{1,3}\s?%\s?(?:de\s+)?(?:dto|descuento|rebaja|off)\b))(\d{1,3})\s?%",
+    re.I,
+)
 PREVIOUS_RE = re.compile(
     r"(?:antes|pvpr?|precio (?:original|habitual|anterior)|en vez de|en lugar de|era de|baja de)\D{0,12}"
     r"(\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s?€",
     re.I,
 )
-FREE_RE = re.compile(r"\b(gratis|gratuito|free|0\s?€|0,00\s?€)\b", re.I)
+# "gratis" sí, pero no "envío gratis"
+FREE_RE = re.compile(r"(?<!env[ií]o )\b(gratis|gratuito|gratuita)\b|(?<![\d,.])\b0(?:,00)?\s?€", re.I)
 ERROR_RE = re.compile(r"(?:error|fallo)\s+(?:de\s+|en\s+el\s+)?precio|price\s+error|precio\s+err[oó]neo", re.I)
 
 
