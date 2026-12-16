@@ -6,6 +6,8 @@
   "include_keywords": [],
   "exclude_keywords": ["cupón de bienvenida", "solo nuevos clientes", "sorteo"],
   "feeds": [
-    { "name": "Chollometro · Nuevos", "url": "https://www.chollometro.com/rss/nuevos" }
+    { "name": "Chollometro · Nuevos", "url": "https://www.chollometro.com/rss/nuevos" },
+    { "name": "Ofertitas", "url": "https://www.ofertitas.es/feed/" },
+    { "name": "Blog de Chollos", "url": "https://www.blogdechollos.com/feed" }
   ]
 }
