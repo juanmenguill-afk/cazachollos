@@ -23,6 +23,76 @@
       "historic_low": true
     },
     {
+      "name": "Ordenadores",
+      "keywords": ["portátil", "portatil", "laptop", "macbook", "imac", "mac mini", "mac studio", "ordenador", "sobremesa", "pc gaming", "pc gamer", "mini pc", "chromebook", "ultrabook"],
+      "exclude": ["funda", "maletín", "mochila", "ratón", "raton", "teclado", "cargador", "soporte", "base refrigeradora", "alfombrilla", "protector", "hub", "adaptador", "cable", "dock", "mesa", "batería", "bateria", "altavoz", "aire acondicionado", "proyector", "ventilador", "nevera", "power bank", "silla"],
+      "min_discount": 30,
+      "historic_low": true
+    },
+    {
+      "name": "Móviles",
+      "keywords": ["iphone", "smartphone", "móvil", "movil", "galaxy s", "galaxy a", "galaxy z", "pixel", "redmi note", "xiaomi 1", "poco f", "poco x", "oneplus", "motorola edge", "moto g", "nothing phone"],
+      "exclude": ["funda", "protector", "cargador", "cable", "soporte", "carcasa", "cristal templado", "tarifa", "fibra", "palo selfie", "trípode", "tripode", "movilidad", "gimbal", "power bank", "lente"],
+      "min_discount": 30,
+      "historic_low": true
+    },
+    {
+      "name": "Consolas",
+      "keywords": ["ps5", "playstation 5", "playstation portal", "nintendo switch", "switch 2", "switch oled", "xbox series", "steam deck", "rog ally", "legion go", "consola"],
+      "exclude": ["para ps5", "para switch", "para nintendo", "para xbox", "para playstation", "para steam deck", "juego para", "mando", "funda", "tarjeta", "microsd", "auriculares", "volante", "suscripción", "game pass", "ps plus", "dlc", "soporte", "base de carga", "cargador", "protector"],
+      "min_discount": 20,
+      "historic_low": true
+    },
+    {
+      "name": "Relojes deportivos",
+      "keywords": ["garmin", "coros", "polar", "suunto", "apple watch", "galaxy watch", "pixel watch", "amazfit", "fitbit", "huawei watch", "reloj deportivo", "reloj gps", "smartwatch", "pulsera de actividad"],
+      "exclude": ["correa", "protector", "cargador", "funda", "cable", "soporte", "cristal"],
+      "min_discount": 30,
+      "historic_low": true
+    },
+    {
+      "name": "Tablets y e-readers",
+      "keywords": ["ipad", "tablet", "galaxy tab", "xiaomi pad", "redmi pad", "lenovo tab", "onepad", "kindle paperwhite", "kindle scribe", "kindle colorsoft", "kobo"],
+      "exclude": ["funda", "protector", "teclado", "soporte", "cargador", "cable", "lápiz", "lapiz", "apple pencil", "stylus", "cristal", "para ipad", "para tablet", "para kindle", "mochila"],
+      "min_discount": 30,
+      "historic_low": true
+    },
+    {
+      "name": "Auriculares",
+      "keywords": ["auriculares", "cascos", "earbuds", "galaxy buds", "pixel buds", "sony wh", "sony wf", "bose", "sennheiser", "beats", "soundcore", "nothing ear", "jabra", "shokz", "jbl tune", "jbl live", "jbl tour"],
+      "exclude": ["airpods", "funda", "almohadillas", "soporte", "adaptador", "cable", "para auriculares", "altavoz", "barra de sonido", "casco de bici", "casco de moto", "casco integral"],
+      "min_discount": 40,
+      "historic_low": true
+    },
+    {
+      "name": "Patinetes eléctricos",
+      "keywords": ["patinete", "scooter eléctrico", "scooter electrico", "segway", "ninebot"],
+      "exclude": ["cámara de aire", "camara de aire", "neumático", "neumatico", "rueda", "soporte", "candado", "funda", "cargador", "mochila", "guardabarros", "intermitente"],
+      "min_discount": 30,
+      "historic_low": true
+    },
+    {
+      "name": "Herramientas",
+      "keywords": ["taladro", "atornillador", "amoladora", "radial", "sierra", "lijadora", "bosch professional", "makita", "dewalt", "milwaukee", "ryobi", "einhell", "black+decker", "black & decker", "multiherramienta", "caja de herramientas", "juego de puntas", "hidrolimpiadora", "karcher", "kärcher", "compresor", "soldador", "nivel láser", "nivel laser"],
+      "exclude": ["recambio", "repuesto", "juguete"],
+      "min_discount": 40,
+      "historic_low": true
+    },
+    {
+      "name": "Cámaras y drones",
+      "keywords": ["gopro", "dji", "insta360", "cámara", "camara", "sony alpha", "sony zv", "canon eos", "nikon z", "fujifilm", "objetivo", "dron", "drone", "osmo"],
+      "exclude": ["vigilancia", "seguridad", "webcam", "cámara de aire", "camara de aire", "trasera", "dashcam", "funda", "trípode", "tripode", "tarjeta", "batería", "bateria", "correa", "filtro", "soporte", "para gopro", "para dji", "mochila", "objetivo de", "frigorífico", "frigorifico"],
+      "min_discount": 30,
+      "historic_low": true
+    },
+    {
+      "name": "Hogar: colchones y sofás",
+      "keywords": ["colchón", "colchon", "sofá", "sofa", "canapé", "canape", "somier", "chaise longue", "sillón", "sillon", "silla de oficina", "silla ergonómica", "silla ergonomica"],
+      "exclude": ["funda", "protector", "cubre", "sábanas", "sabanas", "para sofá", "para sofa", "cojín", "cojin", "mantita", "manta"],
+      "min_discount": 60,
+      "historic_low": true
+    },
+    {
       "name": "Bicicletas y ciclismo",
       "keywords": ["bicicleta", "bici", "ciclismo", "mtb", "btt", "gravel", "maillot", "culotte"],
       "exclude": ["estática", "estatica", "spinning", "rodillo"],
