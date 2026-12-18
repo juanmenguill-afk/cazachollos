@@ -3,8 +3,46 @@
   "max_price_eur": 1.0,
   "require_strong_signal": true,
   "alert_on_first_run": false,
+  "silent_non_urgent": true,
   "include_keywords": [],
+  "silent_keywords": ["steam", "epic games", "xbox", "playstation", "ps4", "ps5", "nintendo eshop", "game pass", "ps plus", "gog", "videojuego", "juego para", "dlc", "ebook", "kindle", "app ", "aplicación"],
   "exclude_keywords": ["cupón de bienvenida", "solo nuevos clientes", "sorteo"],
+  "watchlist": [
+    {
+      "name": "Televisores",
+      "keywords": ["televisor", "televisión", "smart tv", "tv", "oled", "qled", "mini led", "neo qled"],
+      "exclude": ["soporte", "mando", "cable", "antena", "funda", "fire tv", "apple tv", "tv box", "tv stick", "chromecast", "monitor", "switch", "suscripción", "mueble", "barra de sonido"],
+      "min_discount": 35,
+      "historic_low": true
+    },
+    {
+      "name": "Electrodomésticos",
+      "keywords": ["lavadora", "secadora", "lavavajillas", "frigorífico", "frigorifico", "nevera", "congelador", "horno", "microondas", "vitrocerámica", "placa de inducción", "campana extractora", "robot aspirador", "aspiradora", "aspirador", "roomba", "roborock", "dyson", "cafetera", "freidora de aire", "freidora", "airfryer", "thermomix", "robot de cocina", "lavavajillas", "aire acondicionado", "deshumidificador", "purificador"],
+      "exclude": ["bolsas", "filtro", "recambio", "repuesto", "cápsulas", "capsulas", "descalcificador", "cepillo de repuesto", "accesorio"],
+      "min_discount": 40,
+      "historic_low": true
+    },
+    {
+      "name": "Bicicletas y ciclismo",
+      "keywords": ["bicicleta", "bici", "ciclismo", "mtb", "btt", "gravel", "maillot", "culotte"],
+      "exclude": ["estática", "estatica", "spinning", "rodillo"],
+      "min_discount": 40
+    },
+    {
+      "name": "Zapatillas deportivas",
+      "keywords": ["zapatillas", "deportivas", "running", "sneakers"],
+      "exclude": ["de casa", "estar por casa", "pantuflas"],
+      "min_discount": 50,
+      "max_price": 35
+    },
+    {
+      "name": "AirPods",
+      "keywords": ["airpods"],
+      "exclude": ["funda", "carcasa", "compatible", "protector", "para airpods"],
+      "min_discount": 20,
+      "max_price": 150
+    }
+  ],
   "feeds": [
     { "name": "Chollometro · Nuevos", "url": "https://www.chollometro.com/rss/nuevos" },
     { "name": "Ofertitas", "url": "https://www.ofertitas.es/feed/" },
