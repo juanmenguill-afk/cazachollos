@@ -326,10 +326,11 @@ def main():
             # Con sonido: gratis, errores de precio y lo de tu lista. El resto, en silencio.
             urgent = any(r.startswith(("🆓", "⚠️", "🎯")) for r in reasons)
             silent = cfg.get("silent_non_urgent", True) and not urgent
-            # Juegos digitales y similares: siempre en silencio (salvo error de precio)
+            # Juegos digitales y similares: siempre en silencio
+            # (salvo error de precio o algo de tu lista, p. ej. una consola)
             low_t = item["title"].lower()
             if any(re.search(r"\b" + re.escape(k.lower()), low_t) for k in cfg.get("silent_keywords", [])) \
-                    and not any(r.startswith("⚠️") for r in reasons):
+                    and not any(r.startswith(("⚠️", "🎯")) for r in reasons):
                 silent = True
             if dry_run:
                 print("-" * 60 + ("\n(silencioso)" if silent else "\n(con sonido)") + "\n" + msg)
