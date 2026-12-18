@@ -138,16 +138,21 @@ def parse_feed(xml_bytes: bytes, source: str):
 
 # ------------------------------------------------------------------ análisis
 
-def watch_matches(w: dict, title: str, price, discount) -> bool:
+HISTORIC_RE = re.compile(r"m[ií]nimo\s+hist[oó]rico|precio\s+m[ií]nimo|m[aá]s\s+barato\s+que\s+nunca|nunca\s+(?:ha\s+)?estado\s+tan\s+barat", re.I)
+
+
+def watch_matches(w: dict, title: str, price, discount, text: str = "") -> bool:
     """¿Este chollo es de algo de tu lista y cumple tus condiciones?"""
     low = title.lower()
     if not any(re.search(r"\b" + re.escape(k.lower()), low) for k in w.get("keywords", [])):
         return False
     if any(re.search(r"\b" + re.escape(k.lower()), low) for k in w.get("exclude", [])):
         return False
+    if w.get("historic_low") and HISTORIC_RE.search(text or title):
+        return True  # "mínimo histórico": buena señal aunque no sepamos el %
     min_d, max_p = w.get("min_discount"), w.get("max_price")
     if min_d is None and max_p is None:
-        return True  # sin condiciones: cualquier oferta de esto
+        return not w.get("historic_low")  # sin condiciones: cualquier oferta de esto
     if min_d is not None and discount is not None and discount >= min_d:
         return True
     if max_p is not None and price is not None and price <= max_p:
@@ -214,7 +219,7 @@ def analyse(item: dict, cfg: dict):
     if ERROR_RE.search(text):
         reasons.append("⚠️ Posible error de precio")
     for w in cfg.get("watchlist", []):
-        if watch_matches(w, title, price, discount):
+        if watch_matches(w, title, price, discount, text):
             reasons.append(f"🎯 {w['name']}")
 
     # filtros de palabras
@@ -321,6 +326,11 @@ def main():
             # Con sonido: gratis, errores de precio y lo de tu lista. El resto, en silencio.
             urgent = any(r.startswith(("🆓", "⚠️", "🎯")) for r in reasons)
             silent = cfg.get("silent_non_urgent", True) and not urgent
+            # Juegos digitales y similares: siempre en silencio (salvo error de precio)
+            low_t = item["title"].lower()
+            if any(re.search(r"\b" + re.escape(k.lower()), low_t) for k in cfg.get("silent_keywords", [])) \
+                    and not any(r.startswith("⚠️") for r in reasons):
+                silent = True
             if dry_run:
                 print("-" * 60 + ("\n(silencioso)" if silent else "\n(con sonido)") + "\n" + msg)
             else:
